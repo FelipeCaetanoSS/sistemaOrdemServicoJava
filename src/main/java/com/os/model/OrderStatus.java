@@ -1,6 +1,6 @@
 package com.os.model;
 
-public enum Status {
+public enum OrderStatus {
     ABERTA,
     EM_ANDAMENTO,
     FINALIZADA,

@@ -1,19 +1,19 @@
 package com.os.model;
 
-public class Usuario {
+public class User {
     private Long id;
-    private String nome;
+    private String name;
     private String email;
-    private Boolean ativo;
-    private Role role;
+    private Boolean active;
+    private UserRole role;
 
-    public Usuario() {
+    public User() {
     }
 
-    public Usuario(String nome, String email, Boolean ativo, Role role) {
-        this.nome = nome;
+    public User(String name, String email, Boolean active, UserRole role) {
+        this.name = name;
         this.email = email;
-        this.ativo = ativo;
+        this.active = active;
         this.role = role;
     }
 
@@ -25,12 +25,12 @@ public class Usuario {
         this.id = id;
     }
 
-    public String getNome() {
-        return nome;
+    public String getName() {
+        return name;
     }
 
-    public void setNome(String nome) {
-        this.nome = nome;
+    public void setName(String name) {
+        this.name = name;
     }
 
     public String getEmail() {
@@ -41,19 +41,19 @@ public class Usuario {
         this.email = email;
     }
 
-    public Boolean getAtivo() {
-        return ativo;
+    public Boolean getActive() {
+        return active;
     }
 
-    public void setAtivo(Boolean ativo) {
-        this.ativo = ativo;
+    public void setActive(Boolean active) {
+        this.active = active;
     }
 
-    public Role getRole() {
+    public UserRole getRole() {
         return role;
     }
 
-    public void setRole(Role role) {
+    public void setRole(UserRole role) {
         this.role = role;
     }
 
@@ -61,8 +61,8 @@ public class Usuario {
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
-        Usuario usuario = (Usuario) o;
-        return id != null && id.equals(usuario.id);
+        User user = (User) o;
+        return id != null && id.equals(user.id);
     }
 
     @Override
@@ -72,11 +72,11 @@ public class Usuario {
 
     @Override
     public String toString() {
-        return "Usuario{" +
+        return "User{" +
                 "id=" + id +
-                ", nome='" + nome + '\'' +
+                ", name='" + name + '\'' +
                 ", email='" + email + '\'' +
-                ", ativo=" + ativo +
+                ", active=" + active +
                 ", role=" + role +
                 '}';
     }

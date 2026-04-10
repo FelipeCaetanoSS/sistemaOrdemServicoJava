@@ -1,14 +1,14 @@
 package com.os.model;
 
-public class Role {
+public class UserRole {
     private Long id;
-    private String nome;
+    private String name;
 
-    public Role() {
+    public UserRole() {
     }
 
-    public Role(String nome) {
-        this.nome = nome;
+    public UserRole(String name) {
+        this.name = name;
     }
 
     public Long getId() {
@@ -19,20 +19,20 @@ public class Role {
         this.id = id;
     }
 
-    public String getNome() {
-        return nome;
+    public String getName() {
+        return name;
     }
 
-    public void setNome(String nome) {
-        this.nome = nome;
+    public void setName(String name) {
+        this.name = name;
     }
 
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
-        Role role = (Role) o;
-        return id != null && id.equals(role.id);
+        UserRole userRole = (UserRole) o;
+        return id != null && id.equals(userRole.id);
     }
 
     @Override
@@ -42,9 +42,9 @@ public class Role {
 
     @Override
     public String toString() {
-        return "Role{" +
+        return "UserRole{" +
                 "id=" + id +
-                ", nome='" + nome + '\'' +
+                ", name='" + name + '\'' +
                 '}';
     }
 }
