@@ -1,8 +1,8 @@
 package com.os.model;
 
 public enum OrderStatus {
-    ABERTA,
-    EM_ANDAMENTO,
-    FINALIZADA,
-    CANCELADA
+    OPEN,
+    IN_PROGRESS,
+    FINISHED,
+    CANCELED
 }

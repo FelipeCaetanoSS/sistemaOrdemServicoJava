@@ -13,4 +13,5 @@ public interface UserRepository {
     void deleteById(Long id);
     List<User> findByRole(UserRole role);
     List<User> findActiveByRole(UserRole role);
+    List<User> findActiveByRoleName(String roleName);
 }

@@ -3,7 +3,6 @@ package com.os.usecase;
 import com.os.model.ServiceOrder;
 import com.os.model.OrderStatus;
 import com.os.model.User;
-import com.os.model.UserRole;
 import com.os.repository.ServiceOrderRepository;
 import com.os.repository.UserRepository;
 import java.util.List;
@@ -19,8 +18,7 @@ public class CreateServiceOrderUseCase {
     }
 
     public ServiceOrder execute(ServiceOrder newOrder) {
-        UserRole technicianRole = new UserRole("TECNICO");
-        List<User> technicians = userRepository.findActiveByRole(technicianRole);
+        List<User> technicians = userRepository.findActiveByRoleName("TECNICO");
 
         User selectedTechnician = null;
         long minOrders = Long.MAX_VALUE;
@@ -28,8 +26,8 @@ public class CreateServiceOrderUseCase {
         for (User technician : technicians) {
             if (technician.getId() == null) continue;
 
-            long countOpen = serviceOrderRepository.countByTechnicianIdAndStatus(technician.getId(), OrderStatus.ABERTA);
-            long countInProgress = serviceOrderRepository.countByTechnicianIdAndStatus(technician.getId(), OrderStatus.EM_ANDAMENTO);
+            long countOpen = serviceOrderRepository.countByTechnicianIdAndStatus(technician.getId(), OrderStatus.OPEN);
+            long countInProgress = serviceOrderRepository.countByTechnicianIdAndStatus(technician.getId(), OrderStatus.IN_PROGRESS);
             long total = countOpen + countInProgress;
 
             if (total < minOrders) {
