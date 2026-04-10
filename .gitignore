@@ -1,0 +1,30 @@
+### Java & Spring Boot ###
+target/
+!.mvn/wrapper/maven-wrapper.jar
+build/
+.gradle/
+bin/
+*.log
+
+### H2 Database ###
+# Ignora os arquivos de banco de dados local (file-based)
+*.mv.db
+*.trace.db
+
+### IDEs ###
+.idea/
+*.iml
+*.iws
+.classpath
+.project
+.settings/
+.vscode/
+nbproject/
+nb-configuration.xml
+.env*
+contexto.md
+
+### OS ###
+.DS_Store
+Thumbs.db
+desktop.ini
