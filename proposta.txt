@@ -1,0 +1,16 @@
+Desenvolvimento de um sistema de ordem de serviço e manutenção de equipamentos 
+
+Um sistema que gerencia o ciclo completo de manutenção de equipamentos, incluindo abertura de ordens de serviço, diagnóstico, execução, atribuição de técnicos, controle de status, histórico e registro de intervenções. o O sistema deve estar dentro de um escopo funcional obrigatório, contendo: 
+Cadastro, listagem e visualização de equipamentos 
+Definição de papeis do sistema, com cadastro e armazenamento de suas informações 
+Criação de ordens de serviço com atribuição de técnicos disponíveis, alteração de status, listagem de ordens e visualização de detalhes 
+O sistema deve registrar histórico e adicionar novos o Os requisitos mínimos devem ser: 
+Persistência obrigatória (banco ou arquivo)
+ Aplicação funcional executável (sem a necessidade de atender todos os requisitos propostos) 
+usando spring boot, Web. 
+
+Entrega da documentação de desenvolvimento completa explicando as funcionalidades dos códigos.
+
+
+
+
