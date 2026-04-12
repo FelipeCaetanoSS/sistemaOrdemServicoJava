@@ -5,17 +5,17 @@ import java.time.LocalDateTime;
 public class ServiceHistory {
     private Long id;
     private ServiceOrder serviceOrder;
+    private String eventType;
     private String description;
     private LocalDateTime timestamp;
-    private User author;
 
     public ServiceHistory() {
     }
 
-    public ServiceHistory(ServiceOrder serviceOrder, String description, User author) {
+    public ServiceHistory(ServiceOrder serviceOrder, String eventType, String description) {
         this.serviceOrder = serviceOrder;
+        this.eventType = eventType;
         this.description = description;
-        this.author = author;
         this.timestamp = LocalDateTime.now();
     }
 
@@ -35,6 +35,14 @@ public class ServiceHistory {
         this.serviceOrder = serviceOrder;
     }
 
+    public String getEventType() {
+        return eventType;
+    }
+
+    public void setEventType(String eventType) {
+        this.eventType = eventType;
+    }
+
     public String getDescription() {
         return description;
     }
@@ -49,14 +57,6 @@ public class ServiceHistory {
 
     public void setTimestamp(LocalDateTime timestamp) {
         this.timestamp = timestamp;
-    }
-
-    public User getAuthor() {
-        return author;
-    }
-
-    public void setAuthor(User author) {
-        this.author = author;
     }
 
     @Override
@@ -76,10 +76,9 @@ public class ServiceHistory {
     public String toString() {
         return "ServiceHistory{" +
                 "id=" + id +
-                ", serviceOrder=" + serviceOrder +
+                ", eventType='" + eventType + '\'' +
                 ", description='" + description + '\'' +
                 ", timestamp=" + timestamp +
-                ", author=" + author +
                 '}';
     }
 }

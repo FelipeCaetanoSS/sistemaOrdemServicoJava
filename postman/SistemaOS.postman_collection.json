@@ -1,0 +1,850 @@
+{
+  "info": {
+    "name": "Sistema OS - Ordem de Serviço",
+    "_postman_id": "c2f9a3e0-2222-4a11-9e11-sistemaoscol01",
+    "description": "Coleção completa de testes para o Sistema de Ordem de Serviço (Spring Boot). Cobre Roles, Users, Equipments e Service Orders com cenários happy-path, validação e not-found. Execute na ordem da collection para que as variáveis de ambiente sejam encadeadas.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "if (!pm.collectionVariables.get('runId')) {",
+          "  pm.collectionVariables.set('runId', Date.now().toString());",
+          "}"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Roles",
+      "item": [
+        {
+          "name": "POST Create Role - Technician (happy)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.test('has id', () => pm.expect(json).to.have.property('id'));",
+                  "pm.environment.set('roleTechnicianId', json.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"TECHNICIAN_{{runId}}\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/roles", "host": ["{{baseUrl}}"], "path": ["api", "roles"] }
+          }
+        },
+        {
+          "name": "POST Create Role - Requester (happy)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.environment.set('roleRequesterId', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"REQUESTER_{{runId}}\"\n}" },
+            "url": { "raw": "{{baseUrl}}/api/roles", "host": ["{{baseUrl}}"], "path": ["api", "roles"] }
+          }
+        },
+        {
+          "name": "POST Create Role - invalid (empty name) → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('status 400', () => pm.response.to.have.status(400));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"\"\n}" },
+            "url": { "raw": "{{baseUrl}}/api/roles", "host": ["{{baseUrl}}"], "path": ["api", "roles"] }
+          }
+        },
+        {
+          "name": "GET List Roles",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('is array', () => pm.expect(pm.response.json()).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/roles", "host": ["{{baseUrl}}"], "path": ["api", "roles"] }
+          }
+        },
+        {
+          "name": "GET Role By Id (happy)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('id matches', () => pm.expect(pm.response.json().id.toString()).to.eql(pm.environment.get('roleTechnicianId').toString()));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/roles/{{roleTechnicianId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "roles", "{{roleTechnicianId}}"]
+            }
+          }
+        },
+        {
+          "name": "GET Role By Id - not found → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('status 404', () => pm.response.to.have.status(404));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/roles/{{invalidId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "roles", "{{invalidId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Users",
+      "item": [
+        {
+          "name": "POST Create User - Requester (happy)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.environment.set('userRequesterId', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Maria Solicitante\",\n  \"email\": \"maria_{{runId}}@empresa.com\",\n  \"roleId\": {{roleRequesterId}}\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/users", "host": ["{{baseUrl}}"], "path": ["api", "users"] }
+          }
+        },
+        {
+          "name": "POST Create User - Technician (happy)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.environment.set('userTechnicianId', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"João Técnico\",\n  \"email\": \"joao_{{runId}}@empresa.com\",\n  \"roleId\": {{roleTechnicianId}}\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/users", "host": ["{{baseUrl}}"], "path": ["api", "users"] }
+          }
+        },
+        {
+          "name": "POST Create User - invalid email → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('status 400', () => pm.response.to.have.status(400));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Inválido\",\n  \"email\": \"nao-eh-email\",\n  \"roleId\": {{roleRequesterId}}\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/users", "host": ["{{baseUrl}}"], "path": ["api", "users"] }
+          }
+        },
+        {
+          "name": "POST Create User - role inexistente → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('status 404', () => pm.response.to.have.status(404));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Sem Role\",\n  \"email\": \"semrole@empresa.com\",\n  \"roleId\": {{invalidId}}\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/users", "host": ["{{baseUrl}}"], "path": ["api", "users"] }
+          }
+        },
+        {
+          "name": "GET List Users",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('is array', () => pm.expect(pm.response.json()).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/users", "host": ["{{baseUrl}}"], "path": ["api", "users"] }
+          }
+        },
+        {
+          "name": "GET User By Id (happy)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('status 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/users/{{userRequesterId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "users", "{{userRequesterId}}"]
+            }
+          }
+        },
+        {
+          "name": "GET User By Id - not found → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('status 404', () => pm.response.to.have.status(404));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/users/{{invalidId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "users", "{{invalidId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Equipments",
+      "item": [
+        {
+          "name": "POST Create Equipment (happy)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.environment.set('equipmentId', pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Impressora HP LaserJet\",\n  \"serialNumber\": \"SN-HP-{{runId}}\",\n  \"location\": \"Sala 101\",\n  \"active\": true\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/equipments", "host": ["{{baseUrl}}"], "path": ["api", "equipments"] }
+          }
+        },
+        {
+          "name": "POST Create Equipment - name vazio → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('status 400', () => pm.response.to.have.status(400));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"\",\n  \"serialNumber\": \"X\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/equipments", "host": ["{{baseUrl}}"], "path": ["api", "equipments"] }
+          }
+        },
+        {
+          "name": "GET List Equipments",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('is array', () => pm.expect(pm.response.json()).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/equipments", "host": ["{{baseUrl}}"], "path": ["api", "equipments"] }
+          }
+        },
+        {
+          "name": "GET Equipment By Id (happy)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('status 200', () => pm.response.to.have.status(200));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/equipments/{{equipmentId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "equipments", "{{equipmentId}}"]
+            }
+          }
+        },
+        {
+          "name": "GET Equipment By Id - not found → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('status 404', () => pm.response.to.have.status(404));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/equipments/{{invalidId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "equipments", "{{invalidId}}"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Service Orders",
+      "item": [
+        {
+          "name": "POST Create Service Order (happy)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "const json = pm.response.json();",
+                  "pm.test('status OPEN', () => pm.expect(json.status).to.eql('OPEN'));",
+                  "pm.environment.set('serviceOrderId', json.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"equipmentId\": {{equipmentId}},\n  \"requesterId\": {{userRequesterId}},\n  \"description\": \"Impressora não liga\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/service-orders",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "service-orders"]
+            }
+          }
+        },
+        {
+          "name": "POST Create Service Order - description vazia → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('status 400', () => pm.response.to.have.status(400));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"equipmentId\": {{equipmentId}},\n  \"requesterId\": {{userRequesterId}},\n  \"description\": \"\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/service-orders",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "service-orders"]
+            }
+          }
+        },
+        {
+          "name": "POST Create Service Order - equipment inexistente → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('status 404', () => pm.response.to.have.status(404));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"equipmentId\": {{invalidId}},\n  \"requesterId\": {{userRequesterId}},\n  \"description\": \"Teste\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/service-orders",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "service-orders"]
+            }
+          }
+        },
+        {
+          "name": "POST Create Service Order - requester inexistente → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('status 404', () => pm.response.to.have.status(404));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"equipmentId\": {{equipmentId}},\n  \"requesterId\": {{invalidId}},\n  \"description\": \"Teste\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/service-orders",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "service-orders"]
+            }
+          }
+        },
+        {
+          "name": "GET List Service Orders (all)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('is array', () => pm.expect(pm.response.json()).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/service-orders",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "service-orders"]
+            }
+          }
+        },
+        {
+          "name": "GET List Service Orders - filter status=OPEN",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "const arr = pm.response.json();",
+                  "pm.test('all OPEN', () => arr.forEach(o => pm.expect(o.status).to.eql('OPEN')));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/service-orders?status=OPEN",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "service-orders"],
+              "query": [{ "key": "status", "value": "OPEN" }]
+            }
+          }
+        },
+        {
+          "name": "GET List Service Orders - status inválido → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('status 400', () => pm.response.to.have.status(400));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/service-orders?status=BANANA",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "service-orders"],
+              "query": [{ "key": "status", "value": "BANANA" }]
+            }
+          }
+        },
+        {
+          "name": "GET Service Order By Id (com histórico)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('history presente', () => pm.expect(pm.response.json()).to.have.property('history'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/service-orders/{{serviceOrderId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "service-orders", "{{serviceOrderId}}"]
+            }
+          }
+        },
+        {
+          "name": "GET Service Order By Id - not found → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('status 404', () => pm.response.to.have.status(404));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/service-orders/{{invalidId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "service-orders", "{{invalidId}}"]
+            }
+          }
+        },
+        {
+          "name": "POST Add Intervention (happy)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('has description', () => pm.expect(pm.response.json()).to.have.property('description'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Diagnóstico inicial realizado\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/service-orders/{{serviceOrderId}}/interventions",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "service-orders", "{{serviceOrderId}}", "interventions"]
+            }
+          }
+        },
+        {
+          "name": "POST Add Intervention - description vazia → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('status 400', () => pm.response.to.have.status(400));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"description\": \"\"\n}" },
+            "url": {
+              "raw": "{{baseUrl}}/api/service-orders/{{serviceOrderId}}/interventions",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "service-orders", "{{serviceOrderId}}", "interventions"]
+            }
+          }
+        },
+        {
+          "name": "POST Add Intervention - OS inexistente → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('status 404', () => pm.response.to.have.status(404));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"description\": \"x\"\n}" },
+            "url": {
+              "raw": "{{baseUrl}}/api/service-orders/{{invalidId}}/interventions",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "service-orders", "{{invalidId}}", "interventions"]
+            }
+          }
+        },
+        {
+          "name": "PATCH Update Status - OPEN → IN_PROGRESS (happy)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('status = IN_PROGRESS', () => pm.expect(pm.response.json().status).to.eql('IN_PROGRESS'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"IN_PROGRESS\"\n}" },
+            "url": {
+              "raw": "{{baseUrl}}/api/service-orders/{{serviceOrderId}}/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "service-orders", "{{serviceOrderId}}", "status"]
+            }
+          }
+        },
+        {
+          "name": "PATCH Update Status - IN_PROGRESS → FINISHED (happy)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('status = FINISHED', () => pm.expect(pm.response.json().status).to.eql('FINISHED'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"FINISHED\"\n}" },
+            "url": {
+              "raw": "{{baseUrl}}/api/service-orders/{{serviceOrderId}}/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "service-orders", "{{serviceOrderId}}", "status"]
+            }
+          }
+        },
+        {
+          "name": "PATCH Update Status - transição inválida (FINISHED → OPEN) → 409",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('status 409', () => pm.response.to.have.status(409));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"OPEN\"\n}" },
+            "url": {
+              "raw": "{{baseUrl}}/api/service-orders/{{serviceOrderId}}/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "service-orders", "{{serviceOrderId}}", "status"]
+            }
+          }
+        },
+        {
+          "name": "PATCH Update Status - valor enum inválido → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('status 400', () => pm.response.to.have.status(400));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"BANANA\"\n}" },
+            "url": {
+              "raw": "{{baseUrl}}/api/service-orders/{{serviceOrderId}}/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "service-orders", "{{serviceOrderId}}", "status"]
+            }
+          }
+        },
+        {
+          "name": "PATCH Update Status - campo ausente → 400",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('status 400', () => pm.response.to.have.status(400));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{}" },
+            "url": {
+              "raw": "{{baseUrl}}/api/service-orders/{{serviceOrderId}}/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "service-orders", "{{serviceOrderId}}", "status"]
+            }
+          }
+        },
+        {
+          "name": "PATCH Update Status - OS inexistente → 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('status 404', () => pm.response.to.have.status(404));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"IN_PROGRESS\"\n}" },
+            "url": {
+              "raw": "{{baseUrl}}/api/service-orders/{{invalidId}}/status",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "service-orders", "{{invalidId}}", "status"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

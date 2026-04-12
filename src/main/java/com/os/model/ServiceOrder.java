@@ -18,7 +18,7 @@ public class ServiceOrder {
         this.equipment = equipment;
         this.requester = requester;
         this.description = description;
-        this.status = OrderStatus.ABERTA;
+        this.status = OrderStatus.OPEN;
         this.createdAt = LocalDateTime.now();
     }
 

@@ -12,4 +12,5 @@ public interface ServiceOrderRepository {
     List<ServiceOrder> findByStatus(OrderStatus status);
     List<ServiceOrder> findByTechnicianId(Long technicianId);
     long countByTechnicianIdAndStatus(Long technicianId, OrderStatus status);
+    long countByTechnicianIdAndStatusIn(Long technicianId, List<OrderStatus> statuses);
 }
