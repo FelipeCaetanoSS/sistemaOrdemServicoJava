@@ -10,6 +10,7 @@ bin/
 # Ignora os arquivos de banco de dados local (file-based)
 *.mv.db
 *.trace.db
+*.lock.db
 
 ### IDEs ###
 .idea/
@@ -30,3 +31,8 @@ Thumbs.db
 desktop.ini
 
 anot.md
+mvn-wrapper.zip
+mvn-wrapper-temp/
+mvnwDebug
+mvnwDebug.cmd
+swagger-run*.log
