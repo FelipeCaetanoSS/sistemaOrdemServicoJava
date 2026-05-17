@@ -9,6 +9,8 @@ import com.os.repository.UserRepository;
 import com.os.usecase.AddInterventionUseCase;
 import com.os.usecase.CreateServiceOrderUseCase;
 import com.os.usecase.UpdateServiceOrderStatusUseCase;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -21,6 +23,7 @@ import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/service-orders")
+@Tag(name = "Ordens de Servico", description = "Operacoes do ciclo de vida das ordens de servico")
 public class ServiceOrderController {
 
     private final ServiceOrderRepository serviceOrderRepository;
@@ -49,6 +52,9 @@ public class ServiceOrderController {
     }
 
     @PostMapping
+    @Operation(
+            summary = "Criar ordem de servico",
+            description = "Cria uma OS aberta, atribui automaticamente o tecnico com menor carga ativa e registra historico.")
     public ResponseEntity<ServiceOrderResponseDTO> createServiceOrder(
             @Valid @RequestBody ServiceOrderRequestDTO dto) {
         Equipment equipment = equipmentRepository.findById(dto.getEquipmentId())
@@ -66,6 +72,9 @@ public class ServiceOrderController {
     }
 
     @GetMapping
+    @Operation(
+            summary = "Listar ordens de servico",
+            description = "Lista todas as OS ou filtra por status usando o parametro status.")
     public ResponseEntity<List<ServiceOrderResponseDTO>> getAllServiceOrders(
             @RequestParam(required = false) String status) {
         List<ServiceOrder> orders;
@@ -89,6 +98,9 @@ public class ServiceOrderController {
     }
 
     @GetMapping("/{id}")
+    @Operation(
+            summary = "Buscar ordem de servico por id",
+            description = "Retorna os dados da OS e o historico ordenado por data.")
     public ResponseEntity<ServiceOrderResponseDTO> getServiceOrderById(@PathVariable Long id) {
         ServiceOrder order = serviceOrderRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException(
@@ -107,6 +119,9 @@ public class ServiceOrderController {
     }
 
     @PatchMapping("/{id}/status")
+    @Operation(
+            summary = "Alterar status da ordem de servico",
+            description = "Altera o status respeitando as transicoes permitidas pelo dominio.")
     public ResponseEntity<ServiceOrderResponseDTO> updateStatus(
             @PathVariable Long id,
             @RequestBody Map<String, String> request) {
@@ -127,6 +142,9 @@ public class ServiceOrderController {
     }
 
     @PostMapping("/{id}/interventions")
+    @Operation(
+            summary = "Adicionar intervencao",
+            description = "Registra uma intervencao tecnica no historico da OS, se ela ainda estiver ativa.")
     public ResponseEntity<ServiceHistoryResponseDTO> addIntervention(
             @PathVariable Long id,
             @Valid @RequestBody InterventionRequestDTO dto) {

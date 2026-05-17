@@ -6,6 +6,8 @@ import com.os.model.User;
 import com.os.model.UserRole;
 import com.os.repository.RoleRepository;
 import com.os.repository.UserRepository;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -17,6 +19,7 @@ import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/users")
+@Tag(name = "Usuarios", description = "Operacoes para cadastro e consulta de usuarios")
 public class UserController {
 
     private final UserRepository userRepository;
@@ -28,6 +31,7 @@ public class UserController {
     }
 
     @PostMapping
+    @Operation(summary = "Criar usuario", description = "Cria um usuario ativo vinculado a uma role existente.")
     public ResponseEntity<UserResponseDTO> createUser(@Valid @RequestBody UserRequestDTO dto) {
         // Validate role exists
         UserRole role = roleRepository.findById(dto.getRoleId())
@@ -45,6 +49,7 @@ public class UserController {
     }
 
     @GetMapping
+    @Operation(summary = "Listar usuarios", description = "Retorna todos os usuarios cadastrados.")
     public ResponseEntity<List<UserResponseDTO>> getAllUsers() {
         List<UserResponseDTO> users = userRepository.findAll().stream()
                 .map(this::toResponseDTO)
@@ -53,6 +58,7 @@ public class UserController {
     }
 
     @GetMapping("/{id}")
+    @Operation(summary = "Buscar usuario por id", description = "Retorna um usuario pelo identificador.")
     public ResponseEntity<UserResponseDTO> getUserById(@PathVariable Long id) {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException(
